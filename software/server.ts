@@ -8,7 +8,6 @@ import { MicroController, CONTROLLER_REVISION, Controller, SimulatedController, 
 // import { pushDebugMessage, pushDebugMessages } from './api/firebase';
 import ui, { _logRedirect, _errRedirect } from './api/ui';
 import {DebugJsonSerialportError} from './api/errors';
-import { appendFileSync, readFileSync, writeFileSync } from 'fs';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import { initializeApp } from 'firebase/app';
@@ -17,15 +16,15 @@ import { DeviceFlowUI } from '@peapodtech/firebasedeviceflow';
 import { DebugJsonInstruction } from './api/types';
 import checkbox from '@inquirer/checkbox';
 import select from '@inquirer/select';
-import { cameraCapture, updateMicrocontroller } from './api/utils';
+import { cameraCapture, updateMicrocontroller, listCameraDevices } from './api/utils';
 import { pushDebugMessages, uploadFile } from './api/firebase';
 import loadDotEnv from './api/env';
-import { SchedulerEntry } from './api/types';
 import input from '@inquirer/input';
 import number from '@inquirer/number';
 import { SerialPort } from 'serialport';
 import path from 'node:path';
 import { fileURLToPath } from 'url';
+import { existsSync, mkdirSync, appendFileSync, readFileSync } from 'node:fs';
 
 const packageRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -331,6 +330,9 @@ async function main() {
 
   }, (s) => {
     // 2. (aka 4B.) Local Filesystem Logging
+    if (!existsSync('logs/')) {
+      mkdirSync('logs/', { recursive: true });
+    }
     const logPath = `logs/${argv.simulator ? 'simulator_' : ''}${(new Date()).toISOString().split('T')[0]}.txt`;
     if(pms.includes(PublishingMode.LOCAL)) appendFileSync(logPath, s + '\n');
   }).catch((err) => {
@@ -492,12 +494,21 @@ async function main() {
           });
         });
 
-        socket.on('camera', async (_: unknown, callback: (response: {error?: string, mime?: string, blob?: Buffer}) => void) => {
+        socket.on('camera-list', async (_: unknown, callback: (devices: string[]) => void) => {
+          try {
+            const devices = await listCameraDevices();
+            callback(devices.map((d) => d.device));
+          } catch (err) {
+            callback([]);
+          }
+        });
+
+        socket.on('camera', async (device: string, callback: (response: {error?: string, mime?: string, blob?: Buffer}) => void) => {
           if(argv.simulator) { callback({mime: 'image/jpeg', blob: readFileSync('sample.jpg')}); return; }
           controller.write({type: 'config', data: { enable_camera: true }});
           try {
             ui.start('CAMERA CAPTURE');
-            const path = await cameraCapture();
+            const path = await cameraCapture(device);
             const buf = readFileSync(path);
             ui.succeed('CAMERA CAPTURE SUCCESSFUL: ' + path);
             callback({mime: 'image/jpeg', blob: buf});

@@ -1,5 +1,5 @@
 # Builds and runs the software with microcontroller simulator
-FROM node:20-bookworm-slim AS peapodos-sim
+FROM node:24-bookworm-slim AS peapodos-sim
 
 # Set the working directory in the container
 WORKDIR /usr/src/app

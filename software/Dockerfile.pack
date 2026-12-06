@@ -1,5 +1,5 @@
 # Build a publishable npm tarball with `npm pack`
-FROM node:20-bookworm-slim AS peapodos-pack
+FROM node:24-bookworm-slim AS peapodos-pack
 WORKDIR /app
 
 # Native toolchain needed for optional native modules during npm install
@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY package.json ./
 COPY yarn.lock ./
 
-RUN yarn install
+RUN yarn install --frozen-lockfile
 
 COPY . .
 

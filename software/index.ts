@@ -1,12 +1,14 @@
 import { SerialPort, ReadlineParser } from 'serialport';
-import { updateMicrocontroller } from './api/utils';
+import { cameraCapture, listCameraDevices, updateMicrocontroller } from './api/utils';
 import main from './server';
 import select from '@inquirer/select';
+import ui from './api/ui';
 
 const BAUDRATE = 460800;
 const TIMEOUT_MS = 5000;
 
 enum Launch {
+  CAMERA = 'Test Cameras',
   SERIAL = 'Test Serial',
   FLASH = 'Flash Firmware',
   SERVER = 'Launch Server',
@@ -33,6 +35,8 @@ function exitCleanly(code = 0) {
     process.exit(code);
   }
 }
+
+let done = false;
 
 process.on('SIGINT', () => {
   console.log('\nCaught Ctrl-C');
@@ -115,6 +119,31 @@ async function launchSerial() {
     }
   
     console.log(`Serial port ${serial} opened at baud rate ${BAUDRATE}`);
+  });
+
+  done = true;
+}
+
+async function launchCamera() {
+  const cameras = await listCameraDevices();
+
+  const camera = await select({
+    message: 'Select Camera Device:',
+    choices: cameras.map((c, i) => ({ name: `${i}: ${c.device} (${c.name})`, value: c.device })).concat([{ name: 'Exit', value: 'exit' }]),
+  });
+
+  restoreTerminal();
+  
+  if (camera === 'exit') {
+    return;
+  }
+
+  ui.start('Capturing image...');
+
+  await cameraCapture(camera).then(path => {
+    ui.succeed(`Image captured: ${path}`);
+  }).catch((err) => {
+    ui.err(`Failed to capture image: ${err}`);
   });
 }
 
@@ -204,6 +233,9 @@ async function launch() {
     })),
   });
   switch (s) {
+  case Launch.CAMERA:
+    await launchCamera();
+    break;
   case Launch.SERIAL:
     await launchSerial();
     break;
@@ -216,7 +248,10 @@ async function launch() {
   }
 }
 
-launch().catch((err) => {
-  console.error('Error during launch:', err);
-  exitCleanly(1);
-});
+while (!done) {
+  await launch().catch((err) => {
+    console.error('Error during launch:', err);
+    exitCleanly(1);
+    done = true;
+  });
+}

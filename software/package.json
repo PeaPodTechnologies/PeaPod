@@ -1,6 +1,6 @@
 {
   "name": "@peapodtech/peapodos",
-  "version": "0.5.4",
+  "version": "0.6.7",
   "description": "Main software for PeaPod.",
   "main": "./index.mjs",
   "exports": {
@@ -36,7 +36,7 @@
     "*.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "preferGlobal": true,
   "directories": {

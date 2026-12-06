@@ -4,7 +4,9 @@ import { FC, useState } from 'react';
 import {
   Alert,
   Button,
+  MenuItem,
   Paper,
+  Select,
   Snackbar,
   SnackbarCloseReason,
   Typography,
@@ -19,6 +21,9 @@ const Camera: FC = () => {
   const [errorMessage, setErrorMessage] = useState<string>('');
 
   const [image, setImage] = useState<string | null>(null);
+
+  const [devices, setDevices] = useState<string[]>([]);
+  const [device, setDevice] = useState<string>('');
 
   const closeSnackbar = (
     event: React.SyntheticEvent | Event,
@@ -63,8 +68,30 @@ const Camera: FC = () => {
   };
 
   const handleCapture = () => {
-    if (!socket) return;
-    socket.emit('camera', {}, handleResponse);
+    if (!socket) {
+      setErrorMessage('No socket connection.');
+      setErrorSnackbar(true);
+      return;
+    }
+    socket.emit('camera', device, handleResponse);
+  };
+
+  const refreshCameraDevices = async () => {
+    if (!socket) {
+      setErrorMessage('No socket connection.');
+      setErrorSnackbar(true);
+      return [];
+    }
+    return new Promise<string[]>((res) => {
+      socket.emit('camera-list', undefined, (devices: string[]) => {
+        res(devices);
+        if (!devices || devices.length === 0) {
+          setDevices([]);
+          setErrorMessage('No camera devices found.');
+          setErrorSnackbar(true);
+        }
+      });
+    });
   };
 
   return (
@@ -72,6 +99,24 @@ const Camera: FC = () => {
     <Paper elevation={3} square={false} sx={{ padding: 2 }}>
       <Typography variant="h6">Camera</Typography>
       {image && <img style={{ marginTop: 10 }} src={image} alt="Captured" />}
+      <Select value={device} onChange={(e) => setDevice(e.target.value)}>
+        {devices.map((d) => (
+          <MenuItem key={d} value={d}>
+            {d}
+          </MenuItem>
+        ))}
+      </Select>
+      <Button
+        sx={{ marginTop: 2, marginLeft: 2 }}
+        variant="outlined"
+        disabled={!socket}
+        onClick={async () => {
+          const devices = await refreshCameraDevices();
+          setDevices(devices);
+        }}
+      >
+        REFRESH
+      </Button>
       <Button
         sx={{ marginTop: 2 }}
         variant="contained"
