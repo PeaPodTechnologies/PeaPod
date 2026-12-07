@@ -1,0 +1,163 @@
+\documentclass{../tex/report}
+\usepackage{setspace} % Setting line spacing
+\usepackage{ulem} % Underline
+\usepackage{caption} % Captioning figures
+\usepackage{subcaption} % Subfigures
+\usepackage{geometry} % Page layout
+\usepackage{multicol} % Columned pages
+\usepackage{array,etoolbox}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[toc,page]{appendix}
+\setlist{noitemsep}
+
+%READ THIS:
+%mark comments with OpenComment or ClosedComment as you write, so we can ctrl+f as needed.
+
+% Page layout (margins, size, line spacing)
+\geometry{letterpaper, left=1in, right=1in, bottom=1in, top=1in}
+\setstretch{1}
+
+% Headers
+\pagestyle{fancy}
+\lhead{PeaPod - CEA Technology Adoption}
+\rhead{PeaPod Technologies Inc.}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1.2cm}
+
+        \textbf{\large{AAFC CEA Technology Adoption Stream - PeaPod Prototype Farm Server}}
+
+        \vfill
+        \input{../tex/documentation/Namecard.tex}
+        \vspace{1.25cm}
+
+        Revision 0.1\\
+        PeaPod Technologies Inc.\\
+        December 6th, 2026
+
+    \end{center}
+\end{titlepage}
+
+\thispagestyle{plain}
+
+\tableofcontents
+\clearpage
+
+\section{Pre-Screening Details}
+
+\subsection{Project Information}
+
+\subsubsection{Project Title}
+
+PeaPod Farm Server Prototype
+
+% max. 125 characters (97 remaining)
+
+\subsubsection{Project Description}
+
+\textit{Provide a brief summary of what the project aims to achieve.}
+
+\hspace{24pt} PeaPod Technologies aims to demonstrate the feasibility and sustainability of a novel PeaPod Prototype Farm Server, an open-source system for monitoring and controlling growing conditions and optimizing crop productivity and resource use, in a pilot container farm in Ontario. The company will use the system to grow specialty lettuces, herbs, and wasabi for local sale. Across repeated crop cycles, it will measure marketable yield, crop quality, energy and water use, and production cost per kilogram. These results will guide crop selection and determine whether expansion to additional containers is economically viable. PeaPod will publish operating procedures and performance data so other Canadian growers can assess the technology for their own farms.
+
+% max. 1,000 characters (250 remaining)
+
+\subsubsection{Project Start Date}
+
+January 1st, 2027
+
+\subsubsection{Project End Date}
+
+January 1st, 2030
+
+\subsubsection{Project Objectives}
+
+\textit{Which program objectives will the project directly address?}
+
+\begin{itemize}
+    \item Increase Canada's year-round production and availability of fruits and vegetables
+    \item Diversify CEA production by supporting emerging or novel crops with commercial potential
+    \item Adoption of technologies that improve productivity, efficiency, sustainability and competitiveness
+    \item Strengthen food security, food system resilience, and local and regional food production
+\end{itemize}
+
+\clearpage
+
+\subsubsection{Benefits to the Agricultural and Agri-Food Sector
+}
+
+\textit{Describe how your project will benefit the controlled environment agriculture sector or the community it serves, including any benefits beyond your organization.}
+
+\hspace{24pt} The PeaPod Prototype Farm Server will help Canadian controlled environment agriculture growers assess which varieties can be grown economically and sustainably in a container farm. PeaPod will publish its open-source control software and hardware design, operating procedures, and results from repeated crop cycles in Ontario. For each variety, growers will be able to see how much saleable produce a cycle yielded, what quality it achieved, how much electricity and water it used, and what it cost per kilogram to produce. Growers considering a similar investment can use those results with their own utility rates and selling prices to estimate the yield they would need to break even. They can also adapt the hardware, software, and procedures to their facilities and compare results across sites. This gives farms, including smaller operators, a practical starting point for evaluating crops and equipment before committing capital. The pilot will also give local buyers an Ontario-grown source of specialty lettuces and herbs during months when outdoor production is limited. Publishing results from both successful and underperforming crop cycles will extend the project's value beyond the community it directly supplies.
+
+% max. 2,000 characters
+
+\textit{Who are the primary beneficiaries or customers of the project in Canada?}
+
+\begin{itemize}
+    \item Retail consumers
+    \item Institutions
+    \item Local community
+\end{itemize}
+
+\textit{Will any of the project’s production be intended for export markets?}
+
+Yes.
+
+\textit{Are any of the agricultural products you intend to produce considered novel crops not currently widely produced in Canadian Controlled Environment Agriculture (CEA) systems? If yes, please identify the crop(s). Novel crops are crop species or varieties not widely produced in Canadian controlled environment agriculture systems with potential for market growth, increased domestic production, or import displacement.}
+
+Yes: Wasabi.
+
+\subsubsection{Financial Information}
+
+\textit{What is the estimated total cost of your project?}
+
+\$500,000.
+
+% max. 2,000 characters
+
+\textit{Have you received funding via other AAFC or Government programs in the past?}
+
+Yes: Deep Space Food Challenge.
+
+\textit{Have you secured your share of the project financing? Refer to web content for eligible cost share ratios.}
+
+No.
+
+\textit{Please describe your sources of funding (e.g. applicant contribution, other government funding, private financing for loan/equity, etc.).}
+
+% max. 2,000 characters
+
+\textit{Have you secured permits for your project?}
+
+No: No permits are needed.
+
+\textit{Does your organization have financial statements for the last two years? If yes, specify the highest level available (Audited Statement, Review Engagement, Notice to Reader, or Internally prepared/Unaudited)}
+
+Yes: Unaudited.
+
+\subsection{Project Costs}
+
+\textit{Requested AAFC funding}
+
+\subsection{Primary Contact}
+
+Jayden Lefebvre (jayden.lefebvre@peapodtech.com)
+
+\textit{Language of Correspondence}
+
+English.
+
+\textit{Position Title}
+
+CEO
+
+\clearpage
+
+% References
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
