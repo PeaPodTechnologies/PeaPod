@@ -1,6 +1,7 @@
 import { Ora, Spinner } from 'ora';
 import ora from 'ora';
 // import * as blessed from 'blessed';
+import _logUpdate from 'log-update';
 
 const I2CIP_DEFAULT_SPINNER: Spinner = {
   interval: 50,
@@ -141,6 +142,10 @@ const I2CIP_DEFAULT_SPINNER: Spinner = {
 // class DebugJsonUI extends ConsoleStream {
 class DebugJsonUI {
   spinner: Ora = this.reset();
+  private liveOutput = '';
+  private liveSpinnerText = '';
+  private liveSpinnerFrameIndex = 0;
+  private liveSpinnerTimer?: NodeJS.Timeout;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private _log: (...args: any[]) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -154,11 +159,11 @@ class DebugJsonUI {
   }
 
   reset(): Ora {
-    if(this.spinning()) { 
+    if(this.spinner?.isSpinning) {
       this.spinner.stop();
     } else {
       this.spinner = ora({ 
-        // stream: this, 
+        stream: process.stdout,
         spinner: I2CIP_DEFAULT_SPINNER
       });
     }
@@ -166,7 +171,39 @@ class DebugJsonUI {
   }
 
   spinning(): boolean {
-    return this.spinner?.isSpinning;
+    return this.spinner?.isSpinning || !!this.liveSpinnerTimer;
+  }
+
+  private hasLiveOutput(): boolean {
+    return this.liveOutput.length > 0;
+  }
+
+  private startLiveSpinner(): void {
+    if (this.liveSpinnerTimer) return;
+    this.liveSpinnerFrameIndex = 0;
+    this.liveSpinnerTimer = setInterval(() => {
+      this.renderLiveRegion();
+    }, I2CIP_DEFAULT_SPINNER.interval);
+  }
+
+  private stopLiveSpinner(): void {
+    if (!this.liveSpinnerTimer) return;
+    clearInterval(this.liveSpinnerTimer);
+    this.liveSpinnerTimer = undefined;
+  }
+
+  private renderLiveRegion(): void {
+    if (!this.hasLiveOutput()) return;
+
+    if (this.liveSpinnerTimer) {
+      const frames = I2CIP_DEFAULT_SPINNER.frames;
+      const frame = frames[this.liveSpinnerFrameIndex % frames.length];
+      this.liveSpinnerFrameIndex = (this.liveSpinnerFrameIndex + 1) % frames.length;
+      _logUpdate(`${this.liveOutput}\n${frame} ${this.liveSpinnerText}`);
+      return;
+    }
+
+    _logUpdate(this.liveOutput);
   }
 
   /**
@@ -175,6 +212,14 @@ class DebugJsonUI {
    * @param spinner Spinner to use. Defaults to the default spinner.
    */
   start(text: string = '') {
+    if (this.hasLiveOutput()) {
+      this.liveSpinnerText = text;
+      this.stopLiveSpinner();
+      this.startLiveSpinner();
+      this.renderLiveRegion();
+      return;
+    }
+
     // If it's already spinning, just change the text
     if (this.spinning()) {
       this.spinner.text = text;
@@ -190,6 +235,14 @@ class DebugJsonUI {
    * @param text Text to display.
    */
   fail(text: string = '') {
+    if (this.liveSpinnerTimer) {
+      this.stopLiveSpinner();
+      _logUpdate.clear();
+      this._err(`✖ ${text}`);
+      if (this.hasLiveOutput()) this.renderLiveRegion();
+      return;
+    }
+
     // If it's spinning, change the text and fail
     if (!this.spinning()) {
       this.reset();
@@ -202,6 +255,14 @@ class DebugJsonUI {
    * @param text Text to display.
    */
   succeed(text: string = '') {
+    if (this.liveSpinnerTimer) {
+      this.stopLiveSpinner();
+      _logUpdate.clear();
+      this._log(`✔ ${text}`);
+      if (this.hasLiveOutput()) this.renderLiveRegion();
+      return;
+    }
+
     // If it's spinning, change the text and succeed
     if (!this.spinning()) {
       this.reset();
@@ -214,6 +275,14 @@ class DebugJsonUI {
    * @param text Text to display.
    */
   info(text: string = '') {
+    if (this.liveSpinnerTimer) {
+      this.stopLiveSpinner();
+      _logUpdate.clear();
+      this._log(`ℹ ${text}`);
+      if (this.hasLiveOutput()) this.renderLiveRegion();
+      return;
+    }
+
     if (!this.spinning()) {
       this.reset();
     }
@@ -227,6 +296,13 @@ class DebugJsonUI {
    * @param text Text to log
    */
   log(...args: unknown[]) {
+    if (this.liveSpinnerTimer || this.hasLiveOutput()) {
+      _logUpdate.clear();
+      this._log(...args);
+      if (this.hasLiveOutput()) this.renderLiveRegion();
+      return;
+    }
+
     if (this.spinning()) {
       const oldtext = this.spinner.text;
       this.spinner.stop(); // stop spinner
@@ -244,6 +320,13 @@ class DebugJsonUI {
    * @param text Text to log
    */
   err(...args: unknown[]) {
+    if (this.liveSpinnerTimer || this.hasLiveOutput()) {
+      _logUpdate.clear();
+      this._err(...args);
+      if (this.hasLiveOutput()) this.renderLiveRegion();
+      return;
+    }
+
     if (this.spinning()) {
       const oldtext = this.spinner.text;
       this.spinner.stop(); // stop spinner
@@ -253,7 +336,32 @@ class DebugJsonUI {
       this._err(...args); // log text
     }
   }
-}
+
+  logUpdate(args: string) {
+    this.liveOutput = args;
+
+    if (this.spinner.isSpinning) {
+      this.liveSpinnerText = this.spinner.text;
+      this.spinner.stop();
+      this.startLiveSpinner();
+    }
+
+    if (this.liveSpinnerTimer) {
+      this.renderLiveRegion();
+      return;
+    }
+
+    _logUpdate(args);
+  }
+
+  clearLogUpdate() {
+    this.stopLiveSpinner();
+    this.liveOutput = '';
+    this.liveSpinnerText = '';
+    this.liveSpinnerFrameIndex = 0;
+    _logUpdate.clear();
+  }
+};
 
 export const DebugJsonConsole = new DebugJsonUI();
 export default DebugJsonConsole;
