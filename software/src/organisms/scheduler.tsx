@@ -11,7 +11,7 @@ import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { PickerDay } from '@mui/x-date-pickers/PickerDay';
-import { useSocket } from '../contexts/socket';
+import { useMessages, useSocket } from '../contexts/socket';
 import Button from '@mui/material/Button';
 import { DataGrid } from '@mui/x-data-grid/DataGrid';
 import { GridColDef } from '@mui/x-data-grid';
@@ -88,7 +88,8 @@ const EventModal: FC<{
   onClose: () => void;
   id: string | null;
 }> = ({ open, onClose, id }) => {
-  const { socket, latestTimestamp } = useSocket();
+  const { socket } = useSocket();
+  const { latestTimestamp } = useMessages();
   const { flags } = useStates();
   const { events } = useEvents();
   const event = id ? (events[id] ?? null) : null;

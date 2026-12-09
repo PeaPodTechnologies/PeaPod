@@ -7,7 +7,7 @@ import React, {
   // useState,
   // useCallback
 } from 'react';
-import { useSocket } from '@/contexts/socket';
+import { useMessages } from '@/contexts/socket';
 import DebugMessage from '@/atoms/message';
 import { List, ListItem } from '@mui/material';
 
@@ -24,7 +24,7 @@ const DebugSocketMessages: FC<{
   num?: number;
   showJson?: boolean;
 }> = (props) => {
-  const { messages } = useSocket();
+  const { messages } = useMessages();
   // const [data, setData] = useState<DebugJsonMessageDataType>({});
 
   // const addData = useCallback(
