@@ -25,6 +25,7 @@ import { SerialPort } from 'serialport';
 import path from 'node:path';
 import { fileURLToPath } from 'url';
 import { existsSync, mkdirSync, appendFileSync, readFileSync } from 'node:fs';
+import logUpdate from 'log-update';
 
 const packageRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -77,7 +78,33 @@ console.error = _errRedirect;
 
 // Options: SerialPort Message Logging
 // const _msg_print_delta = 1;
-let _msg_print_count = 0;
+// let _msg_print_count = 0;
+
+const debugMessageCounts: { [key: string]: { count: number, last: string} } = {};
+
+const stripDebugMessages = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(stripDebugMessages);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (k === 'timestamp' || k === 'msg' || k === 'delta') continue;
+      out[k] = stripDebugMessages(v);
+    }
+    return out;
+  }
+  return value;
+};
+
+const stableStringify = (value: unknown): string => {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`);
+    return `{${entries.join(',')}}`;
+  }
+  return JSON.stringify(value);
+};
 
 const intervals: { [key: string]: NodeJS.Timeout } = {}; // { [key: instruction string]: NodeJS.Timeout} - Scheduled tasks
 // const scheduler : {entry: SchedulerEntry & ({entry: 'event', executed: boolean} | {entry: 'interval', last: number}), interval: NodeJS.Timeout, instruction: DebugJsonInstruction}[] = []; // Scheduler Entries
@@ -279,9 +306,14 @@ async function main() {
     
     // Message Handling
     messages.forEach((msg) => {
-      ui.log(`CONTROLLER JSON[${_msg_print_count}]: ${JSON.stringify(msg)}`);
+      // ui.log(`CONTROLLER JSON: ${JSON.stringify(msg)}`);
       // }
-      _msg_print_count++;
+
+      const mergedMsg = stripDebugMessages(msg);
+      const mergedKey = stableStringify(mergedMsg);
+      debugMessageCounts[mergedKey] = { count: (debugMessageCounts[mergedKey]?.count ?? 0) + 1, last: stableStringify(msg) };
+      
+      ui.logUpdate(Object.values(debugMessageCounts).map((v) => `[${v.count}]: ${v.last}`).join('\n'));
       
       // 1. Emit to WebSocket Clients
       if(pms.includes(PublishingMode.FRONTEND) && !!io) io.emit('microcontroller', msg);

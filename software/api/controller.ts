@@ -18,7 +18,7 @@ const BAUDRATE = 460800;
 /**
  * Microcontroller software revision matching this software.
  */
-export const CONTROLLER_REVISION = 0; // Just zero for now
+export const CONTROLLER_REVISION = 1;
 
 /**
  * Seconds to wait between messages before timing out.
