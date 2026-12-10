@@ -6,7 +6,7 @@ import React, {
   useEffect,
   useMemo,
 } from 'react';
-import { useSocket } from './socket';
+import { useSocket, useMessages } from './socket';
 
 export type IntervalTree = {
   [key: string]: {
@@ -38,7 +38,8 @@ const IntervalsProvider = ({
 }) => {
   const [intervals, setIntervals] = useState<IntervalTree>({});
 
-  const { messages, socket } = useSocket();
+  const { messages } = useMessages();
+  const { socket } = useSocket();
 
   const table = useMemo(() => {
     const topic = sock ?? 'microcontroller';
