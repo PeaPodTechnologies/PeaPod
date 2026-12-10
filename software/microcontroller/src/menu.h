@@ -64,5 +64,12 @@ namespace PeaPod {
 template <> inline FSM::State<PeaPod::Menu::peapod_menustate_t>::~State() = default;
 template <> inline FSM::ConditionalCallback<PeaPod::Menu::peapod_menustate_t>* FSM::State<PeaPod::Menu::peapod_menustate_t>::addCallback(typename FSM::ConditionalCallback<PeaPod::Menu::peapod_menustate_t>::cb_compval_t cb) { return addConditional(new FSM::ConditionalCallback<PeaPod::Menu::peapod_menustate_t>(this->key, CMP_NOP, PeaPod::Menu::_peapod_menustate_default, cb)); }
 template <> inline bool FSM::ConditionalCallback<PeaPod::Menu::peapod_menustate_t>::compare(comparators_t cmp, const PeaPod::Menu::peapod_menustate_t& val, const PeaPod::Menu::peapod_menustate_t& ref) { return true; } // Every comparison is unequal, since we only use unconditional callbacks
+template <> inline String FSM::stateToString<PeaPod::Menu::peapod_menustate_t>(const PeaPod::Menu::peapod_menustate_t& val) { 
+  String s = "";
+  s += "menu: " + String(val.menu) + "." + String(val.submenu) + ", ";
+  s += "module: " + String(val.module_idx) + ", ";
+  s += "setting? " + String(val.setting ? "true" : "false") + ", ";
+  return s;
+}
 
 #endif

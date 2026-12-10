@@ -52,7 +52,9 @@ void PeaPodModule::handleCommand(JsonObject command, Print& out) {
 
     Device* d = *dptr;
 
-    DeviceGroup* dg = this->operator[](d->getID());
+    i2cip_id_t id = d->getID();
+
+    DeviceGroup* dg = this->operator[](id);
 
     if(dg != nullptr && dg->handler != nullptr) {
       i2cip_args_io_t args = _i2cip_args_io_default;
