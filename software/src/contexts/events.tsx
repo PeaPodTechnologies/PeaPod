@@ -6,7 +6,7 @@ import React, {
   useEffect,
   useMemo,
 } from 'react';
-import { useSocket } from './socket';
+import { useMessages, useSocket } from './socket';
 
 export type EventTree = {
   [key: string]: {
@@ -37,7 +37,8 @@ const EventsProvider = ({
 }) => {
   const [events, setEvents] = useState<EventTree>({});
 
-  const { messages, socket } = useSocket();
+  const { messages } = useMessages();
+  const { socket } = useSocket();
 
   const table = useMemo(() => {
     const topic = sock ?? 'microcontroller';
