@@ -6,7 +6,7 @@ import React, {
   useEffect,
   useMemo,
 } from 'react';
-import { useSocket, useMessages } from './socket';
+import { useSocket } from './socket';
 
 type StateTree = {
   [key: string]: number | boolean;
@@ -35,8 +35,8 @@ const StatesProvider = ({
 }) => {
   const [states, setStates] = useState<StateTree>({});
 
-  const { messages } = useMessages();
-  const { socket } = useSocket();
+  const { messages, socket } = useSocket();
+
   const table = useMemo(() => {
     const topic = sock ?? 'microcontroller';
     const feed = messages?.[topic];
@@ -51,18 +51,7 @@ const StatesProvider = ({
 
   useEffect(() => {
     if (messages && table) {
-      setStates((previous) => {
-        if (
-          Object.keys(previous).length === Object.keys(table).length &&
-          Object.keys(previous).every((key) =>
-            Object.is(previous[key], table[key])
-          )
-        ) {
-          return previous;
-        }
-
-        return table as StateTree;
-      });
+      setStates(table as StateTree);
     }
   }, [table, messages]);
 

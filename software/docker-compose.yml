@@ -10,18 +10,12 @@ services:
       - network
     stdin_open: true
     tty: true
-
-    volumes:
-      - ./src:/usr/src/app/src
-
-    environment:
-      NODE_ENV: development
-      WATCHPACK_POLLING: 'true'
+    # command: ["yarn", "start"]
 
   nginx:
     image: nginx:latest
     ports:
-      - '80:80'
+      - "80:80"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./public:/usr/share/nginx/html

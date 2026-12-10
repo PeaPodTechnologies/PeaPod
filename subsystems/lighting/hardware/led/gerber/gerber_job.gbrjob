@@ -1,9 +1,9 @@
 {
     "Header": {
         "Comment": "All values are metric (mm)",
-        "CreationDate": "2026-06-28T20:18:27Z",
+        "CreationDate": "2021-11-26T06:52:41Z",
         "GenerationSoftware": {
-            "Application": "Fusion Electronics",
+            "Application": "EAGLE",
             "Vendor": "Autodesk",
             "Version": "9.7.0"
         },
@@ -13,12 +13,12 @@
         "BoardThickness": 1.57,
         "LayerNumber": 2,
         "Name": {
-            "ProjectId": "LED Strip (BRD) v7"
+            "ProjectId": "LED Board (PCB) v16"
         },
-        "Owner": "Jayden Lefebvre <jayden.lefebvre@peapodtech.com>",
+        "Owner": "Jayden Lefebvre <jayden.lefebvre@infinitytechnology.ca>",
         "Size": {
-            "X": 125,
-            "Y": 10
+            "X": 44.45,
+            "Y": 63.5
         }
     }
 }

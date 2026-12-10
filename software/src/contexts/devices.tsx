@@ -6,7 +6,7 @@ import React, {
   useEffect,
   useMemo,
 } from 'react';
-import { useMessages } from './socket';
+import { useSocket } from './socket';
 import { DeviceID } from '../devicetypes';
 
 type DeviceTree = {
@@ -32,7 +32,7 @@ const DevicesProvider = ({
 }) => {
   const [devices, setDevices] = useState<DeviceTree>([]);
 
-  const { messages } = useMessages();
+  const { messages } = useSocket();
 
   const tree = useMemo(() => {
     const topic = sock ?? 'microcontroller';
@@ -46,29 +46,22 @@ const DevicesProvider = ({
     }
   }, [tree, messages]);
 
-  const devicesFlat = useMemo(
-    () =>
-      devices.reduce(
-        (flat, m) => {
-          Object.entries(m).forEach(([id, fqas]) => {
-            fqas.forEach((fqa) => {
-              flat.push([id as DeviceID, fqa]);
-            });
-          });
-          return flat;
-        },
-        [] as [DeviceID, number][]
-      ),
-    [devices]
-  );
-
-  const value = useMemo(
-    () => ({ devices, devicesFlat }),
-    [devices, devicesFlat]
+  const devicesFlat = devices.reduce(
+    (flat, m) => {
+      Object.entries(m).forEach(([id, fqas]) => {
+        fqas.forEach((fqa) => {
+          flat.push([id as DeviceID, fqa]);
+        });
+      });
+      return flat;
+    },
+    [] as [DeviceID, number][]
   );
 
   return (
-    <DevicesContext.Provider value={value}>{children}</DevicesContext.Provider>
+    <DevicesContext.Provider value={{ devices, devicesFlat }}>
+      {children}
+    </DevicesContext.Provider>
   );
 };
 

@@ -1,4 +1,4 @@
-import { Paper, Typography, Box } from '@mui/material';
+import { Paper, Typography } from '@mui/material';
 import {
   GridColDef,
   GridRowsProp,
@@ -6,7 +6,7 @@ import {
   GridColumnResizeParams,
 } from '@mui/x-data-grid';
 import { FC, useState } from 'react';
-import { useMessages } from '../contexts/socket';
+import { useSocket } from '../contexts/socket';
 
 const DEBUGJSON_NUM_DATA_OPTIONS = [5, 10, 25, 50];
 
@@ -15,11 +15,11 @@ type MessageDataGridProps = {
 };
 
 const MessageDataGrid: FC<MessageDataGridProps> = ({ socket }) => {
-  const { messages } = useMessages();
+  const { messages } = useSocket();
   const [columnWidths, setColumnWidths] = useState({
     timestamp: 180,
     type: 150,
-    data: 400,
+    data: 300,
     msg: 300,
   });
 
@@ -31,7 +31,7 @@ const MessageDataGrid: FC<MessageDataGridProps> = ({ socket }) => {
     },
     { field: 'type', headerName: 'Type', width: columnWidths.type },
     { field: 'data', headerName: 'Data', width: columnWidths.data },
-    // { field: 'msg', headerName: 'Message', width: columnWidths.msg },
+    { field: 'msg', headerName: 'Message', width: columnWidths.msg },
   ];
 
   const rows: GridRowsProp = messages[socket]
@@ -40,7 +40,7 @@ const MessageDataGrid: FC<MessageDataGridProps> = ({ socket }) => {
       id,
       timestamp: message['timestamp'],
       type: message['type'],
-      // msg: message['msg'],
+      msg: message['msg'],
       data: JSON.stringify({
         ...message,
         timestamp: undefined,
@@ -50,41 +50,30 @@ const MessageDataGrid: FC<MessageDataGridProps> = ({ socket }) => {
     }));
 
   return (
-    <Paper
-      elevation={3}
-      square={false}
-      sx={{
-        padding: 2,
-        minWidth: 0,
-      }}
-    >
+    <Paper elevation={3} square={false} sx={{ padding: 2 }}>
       <Typography variant="h6" gutterBottom>
         I2CIP Messages for Socket: {socket}
       </Typography>
-
-      <Box sx={{ height: 500, width: '100%' }}>
-        <DataGrid
-          rows={rows}
-          columns={columns}
-          initialState={{
-            pagination: {
-              paginationModel: {
-                pageSize: 100,
-                page: 0,
-              },
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        initialState={{
+          pagination: {
+            paginationModel: {
+              pageSize: DEBUGJSON_NUM_DATA_OPTIONS[0],
             },
-          }}
-          pageSizeOptions={[5, 10, 25, 50, 100]}
-          checkboxSelection
-          disableRowSelectionOnClick
-          onColumnWidthChange={(params: GridColumnResizeParams) => {
-            setColumnWidths((prev) => ({
-              ...prev,
-              [params.colDef.field]: params.width,
-            }));
-          }}
-        />
-      </Box>
+          },
+        }}
+        pageSizeOptions={DEBUGJSON_NUM_DATA_OPTIONS}
+        checkboxSelection
+        disableRowSelectionOnClick
+        onColumnWidthChange={(params: GridColumnResizeParams) => {
+          setColumnWidths((prev) => ({
+            ...prev,
+            [params.colDef.field]: params.width,
+          }));
+        }}
+      />
     </Paper>
   );
 };

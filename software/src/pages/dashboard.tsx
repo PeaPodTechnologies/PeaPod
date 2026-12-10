@@ -16,7 +16,7 @@ import {
   Typography,
   Checkbox,
 } from '@mui/material';
-import { FC, PropsWithChildren, useState, useEffect, useRef } from 'react';
+import { FC, PropsWithChildren, useState } from 'react';
 import { useSocket } from '@/contexts/socket';
 import DebugMessageBoard from '@/organisms/board';
 import DeviceTree from '@/organisms/tree';
@@ -47,13 +47,11 @@ import StatePanel from '../organisms/state';
 import Firmware from '../organisms/firmware';
 import Camera from '../organisms/camera';
 import Scheduler from '../organisms/scheduler';
-import { Hamburger } from '@/organisms/Hamburger';
 
 const drawerWidth = '240px';
 
 const Dashboard: FC<PropsWithChildren> = ({ children }) => {
   const { connected, sockets } = useSocket();
-  //const { messages } = useMessages();
   const { devicesFlat } = useDevices();
   const { telemetry } = useTelemetry();
   const { states } = useStates();
@@ -70,65 +68,29 @@ const Dashboard: FC<PropsWithChildren> = ({ children }) => {
   const [enableFirmware, setEnableFirmware] = useState<boolean>(true);
   const [enableScheduler, setEnableScheduler] = useState<boolean>(true);
 
-  // useEffect(() => {
-  //   console.count('Socket messages changed');
-  // }, [messages]);
-
-  useEffect(() => {
-    console.count('States value changed');
-  }, [states]);
-
-  useEffect(() => {
-    console.count('Telemetry value changed');
-  }, [telemetry]);
-
-  const startTime = useRef(Date.now());
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - startTime.current) / 1000);
-
-      console.log(`Dashboard elapsed: ${elapsed}s`);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  console.count('Dashboard render');
-  console.log('Dashboard render Me');
-  const [isOpen, setIsOpen] = useState(false);
-  const handleToggle = () => setIsOpen(!isOpen);
-  const handleClose = () => setIsOpen(false);
-
   return (
     <Box sx={{ display: 'flex' }}>
       <AppBar
         position="fixed"
+        // sx={{ width: `calc(100% - ${drawerWidth})`, ml: `${drawerWidth}` }}
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       >
         <Toolbar>
-          <Hamburger isOpen={isOpen} onToggle={handleToggle} />
           <Typography variant="h6" noWrap component="div">
             PeaPod Dashboard
           </Typography>
         </Toolbar>
       </AppBar>
       <Drawer
-        // This is the most important part:
-        variant="temporary"
-        open={isOpen}
-        onClose={handleClose}
         sx={{
-          width: '60%',
+          width: drawerWidth,
           flexShrink: 0,
           '& .MuiDrawer-paper': {
-            width: '60%',
+            width: drawerWidth,
             boxSizing: 'border-box',
-            maxWidth: '300px',
-            display: 'flex',
-            flexDirection: 'column',
           },
         }}
+        variant="permanent"
         anchor="left"
       >
         <Toolbar />
@@ -296,14 +258,7 @@ const Dashboard: FC<PropsWithChildren> = ({ children }) => {
         </List>
         <Divider />
       </Drawer>
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          minWidth: 0,
-          p: 3,
-        }}
-      >
+      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
         <Toolbar />
         {connected ? (
           <Grid
@@ -319,112 +274,61 @@ const Dashboard: FC<PropsWithChildren> = ({ children }) => {
               Object.entries(telemetry)
                 .sort(([a], [b]) => a.localeCompare(b))
                 .map(([key, data]) => (
-                  <Grid
-                    className="telemetry-chart"
-                    size={{ xs: 12, md: 4 }}
-                    key={`grid-telemetry-${key}`}
-                  >
+                  <Grid size={{ xs: 12, md: 4 }} key={`grid-telemetry-${key}`}>
                     <TelemetryChart label={key} data={data} />
                   </Grid>
                 ))}
-            {enableMessages && (
-              <Grid size={12}>
-                <Box
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: {
-                      xs: '1fr',
-                      md: 'minmax(0, 2fr) minmax(0, 3fr)',
-                    },
-                    alignItems: 'start',
-                    gap: 2,
-                  }}
-                >
-                  {/* Server and scheduler */}
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      minWidth: 0,
-                      gap: 2,
-                    }}
-                  >
-                    {sockets
-                      .filter((s) => s !== 'microcontroller')
-                      .map((s) => (
-                        <Box
-                          className="debug-message-board"
-                          key={`grid-socket-${s}`}
-                        >
-                          <DebugMessageBoard
-                            socket={s}
-                            enableSerialInput={false}
-                          />
-                        </Box>
-                      ))}
-                  </Box>
-
-                  {/* Microcontroller */}
-                  {sockets.includes('microcontroller') && (
-                    <Box className="debug-message-board" sx={{ minWidth: 0 }}>
-                      <DebugMessageBoard
-                        socket="microcontroller"
-                        enableSerialInput
-                      />
-                    </Box>
-                  )}
-                </Box>
-              </Grid>
-            )}
-
-            {/* Full-width I2CIP messages */}
-            <Grid size={12}>
+            {enableMessages &&
+              sockets.map((s) => (
+                <Grid key={`grid-socket-${s}`} size={{ xs: 12, md: 8 }}>
+                  <DebugMessageBoard
+                    socket={s}
+                    enableSerialInput={s === 'microcontroller'}
+                  />
+                </Grid>
+              ))}
+            <Grid size={{ xs: 12, md: 8 }}>
               <MessageDataGrid socket="microcontroller" />
             </Grid>
             {enableTree && (
-              <Grid className="device-tree" size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <DeviceTree />
               </Grid>
             )}
             {enablePinger && (
-              <Grid className="pinger" size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <Pinger />
               </Grid>
             )}
             {enableDescheduler && (
-              <Grid className="descheduler" size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <Descheduler />
               </Grid>
             )}
             {enableLinker && (
-              <Grid className="linker" size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <Linker />
               </Grid>
             )}
             {enableStates && (
-              <Grid className="state-table" size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <StateTable />
               </Grid>
             )}
             {enableStates &&
               Object.entries(states).map(([key, value], idx) => (
-                <Grid
-                  className="state-panel"
-                  size={{ xs: 12, md: 4 }}
-                  key={`grid-state-${idx}`}
-                >
+                <Grid size={{ xs: 12, md: 4 }} key={`grid-state-${idx}`}>
                   <StatePanel label={key} value={value} />
                 </Grid>
               ))}
             {enableScheduler && (
-              <Grid className="scheduler" size={{ xs: 'grow', md: 'grow' }}>
+              <Grid size={{ xs: 'grow', md: 'grow' }}>
                 <Scheduler />
               </Grid>
             )}
             {enableDevices &&
               devicesFlat.map(([deviceId, fqa]) => (
                 <Grid
-                  className="device"
                   key={`grid-device-${deviceId}-${fqa}`}
                   size={{ xs: 12, md: 4 }}
                 >
@@ -432,12 +336,12 @@ const Dashboard: FC<PropsWithChildren> = ({ children }) => {
                 </Grid>
               ))}
             {enableCamera && (
-              <Grid className="camera" size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <Camera />
               </Grid>
             )}
             {enableFirmware && (
-              <Grid className="firmware" size={{ xs: 12 }}>
+              <Grid size={{ xs: 12 }}>
                 <Firmware />
               </Grid>
             )}
