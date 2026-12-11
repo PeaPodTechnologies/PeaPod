@@ -132,6 +132,8 @@ namespace PeaPod {
   void callback_rebuild(bool _ = true, const FSM::fsm_timestamp_t& __ = 0);
   template <unsigned char M, class T, typename std::enable_if<std::is_base_of<PeaPod::PeaPodModule, T>::value, int>::type = 0> void callback_module(bool _ = true, const FSM::fsm_timestamp_t& __ = 0);
 
+  template <i2cip_fqa_t F, unsigned char P>
+  i2cip_errorlevel_t mcp23017_digitalWrite(const bool& v);
   template <i2cip_fqa_t F, unsigned char P> void callback_mcp23017_digitalWrite(bool _, const bool& v);
   template <i2cip_fqa_t F, unsigned char P> void callback_pca9685_analogWrite(bool _, const FSM::Number& v);
   template <i2cip_fqa_t F, unsigned char P> void callback_pca9685_onOff(bool _, const bool& v);
