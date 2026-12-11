@@ -107,9 +107,10 @@ There are three entrypoints:
 
 ### Exporting Software Bundle
 
-1. Execute `scripts/export.sh` WITH NO ARGUMENTS to compile TypeScript to JavaScript and bundle the webserver, creating an `./out.tar.gz` archive containing the compiled software.
+1. From the `software` directory, execute `scripts/export.sh` with no arguments to create an `./out.tar.gz` bundle for 64-bit Raspberry Pi OS.
 2. Optional: Execute `scripts/upload.sh <hostname>` to upload the `./out.tar.gz` archive to the Raspberry Pi home directory, where `<hostname>` is the hostname of the Raspberry Pi (e.g. `peapod.local`).
 3. Unzip the `~/out.tar.gz` archive with `tar -xzf ~/out.tar.gz -C ~`.
+4. Copy `~/.env.template` to `~/.env` and configure it for the Raspberry Pi before starting the application.
 
 ### QEMU Raspberry Pi Simulator
 

@@ -1,6 +1,5 @@
 # Export a built tarball of the entire software project for upload to a development Raspberry Pi
-FROM --platform=$BUILDPLATFORM node:20-bookworm-slim AS peapodos-export
-ARG TARGETPLATFORM
+FROM node:24-bookworm-slim AS peapodos-export
 WORKDIR /app
 
 # Tools needed for node-gyp native addons (like epoll)
@@ -21,20 +20,17 @@ COPY . .
 RUN yarn buildapi
 RUN npx next build
 
-RUN rm -f /app/.next/standalone/server.js
-RUN rm -rf /app/.next/standalone/node_modules
-RUN rm -f /app/.next/standalone/package.json
-
-RUN mkdir -p /tmp/export/.next/static /tmp/export/api /tmp/export/microcontroller \
-  && cp -a /app/.next/standalone/. /tmp/export/ \
-  && cp -a /app/.next/static/. /tmp/export/.next/static/ \
+RUN mkdir -p /tmp/export/api /tmp/export/microcontroller \
+  && cp -a /app/.next /tmp/export/.next \
   && cp -a /app/public /tmp/export/public \
   && cp -a /app/api/*.mjs /tmp/export/api/ \
+  && cp -a /app/index.mjs /tmp/export/ \
   && cp -a /app/server.mjs /tmp/export/ \
   && cp -a /app/serialtest.mjs /tmp/export/ \
   && cp -a /app/flash.mjs /tmp/export/ \
-  && cp -a /app/microcontroller /tmp/export/microcontroller \
-  && cp -a /app/.env /tmp/export/.env \  && cp -a /app/node_modules /tmp/export/node_modules \
+  && cp -a /app/microcontroller/. /tmp/export/microcontroller/ \
+  && cp -a /app/.env.template /tmp/export/.env.template \
+  && cp -a /app/node_modules /tmp/export/node_modules \
   && cp -a /app/package.json /tmp/export/package.json \
   && cp -a /app/yarn.lock /tmp/export/yarn.lock
 
