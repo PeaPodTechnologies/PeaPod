@@ -67,9 +67,25 @@ namespace PeaPod {
 
       ~PeaPodModuleAeroponics();
 
-      i2cip_errorlevel_t initialize() override {
-        enable_pump.set(true);
-        enable_watering.set(false);
+        i2cip_errorlevel_t initialize() override {
+          i2cip_errorlevel_t errlev_pump =
+            mcp23017_digitalWrite<
+              PEAPOD_MODULE_AEROPONICS_GPIO_FQA,
+              PEAPOD_MODULE_AEROPONICS_GPIO_PUMP
+            >(false);
+
+        i2cip_errorlevel_t errlev_solenoid =
+          mcp23017_digitalWrite<
+            PEAPOD_MODULE_AEROPONICS_GPIO_FQA,
+            PEAPOD_MODULE_AEROPONICS_GPIO_SOLENOID
+          >(false);
+
+        if (
+          errlev_pump != I2CIP_ERR_NONE
+          || errlev_solenoid != I2CIP_ERR_NONE
+        ) {
+          return I2CIP_ERR_HARD;
+        }
 
         i2cip_errorlevel_t errlev_adc = modules[PEAPOD_MODULENUM_AEROPONICS]->operator()<ADS1115>(PEAPOD_MODULE_AEROPONICS_ADC_FQA, false, _i2cip_args_io_default, DebugJsonOut);
 
