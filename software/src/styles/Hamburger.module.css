@@ -1,0 +1,36 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+}
+
+.hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.bar,
+.barOpen {
+  display: block;
+  width: 25px;
+  height: 3px;
+  margin: 5px 0;
+  background-color: #fff;
+  transition: 0.4s;
+}
+
+/* Animation when the menu is open */
+.barOpen:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+
+.barOpen:nth-child(2) {
+  opacity: 0;
+  /* Hide middle bar */
+}
+
+.barOpen:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}

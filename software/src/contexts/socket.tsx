@@ -8,6 +8,7 @@ import React, {
   useState,
   PropsWithChildren,
   FC,
+  useMemo,
 } from 'react';
 import { io, Socket } from 'socket.io-client';
 
@@ -17,21 +18,26 @@ export type SocketContextType = {
   connected: boolean;
   socket: Socket | null;
   sockets: string[]; // List of connected sockets
-  messages: { [key: string]: any[] };
-  latestTimestamp: number;
+
   stopSocket: () => void;
   startSocket: () => void;
 };
+
+export type SocketMessages = { [key: string]: any[] };
 
 const SocketContext = createContext<SocketContextType>({
   connected: false,
   socket: null,
   sockets: [],
-  messages: {},
-  latestTimestamp: 0,
+
   stopSocket: () => {},
   startSocket: () => {},
 });
+
+const MessagesContext = createContext<{
+  messages: SocketMessages;
+  latestTimestamp: number;
+}>({ messages: {}, latestTimestamp: 0 });
 
 export const useSocket = () => {
   const context = useContext(SocketContext);
@@ -39,6 +45,10 @@ export const useSocket = () => {
     throw new Error('useSocket must be used within a DebugSocketProvider');
   }
   return context;
+};
+
+export const useMessages = () => {
+  return useContext(MessagesContext);
 };
 
 // const socket = io({ autoConnect: false });
@@ -76,9 +86,11 @@ const DebugSocketProvider: FC<PropsWithChildren> = ({ children }) => {
       // Subsocket handling
       if (typeof socketMsg['_socket'] === 'string') {
         setSockets((prev) => {
-          if (!prev[socketMsg['_socket']]) {
-            console.log(`New Socket: ${socketMsg['_socket']}`);
+          if (prev[socketMsg['_socket']]) {
+            return prev;
           }
+
+          console.log(`New Socket: ${socketMsg['_socket']}`);
           return { ...prev, [socketMsg['_socket']]: true };
         });
       }
@@ -126,34 +138,37 @@ const DebugSocketProvider: FC<PropsWithChildren> = ({ children }) => {
     // }, []);
   }, [sockets, enabled]);
 
-  const listSockets = (): string[] =>
-    Object.entries(sockets).reduce((arr, s) => {
-      if (s[1]) {
-        arr.push(s[0]);
-      }
-      return arr;
-    }, [] as string[]);
+  const socketValue = useMemo<SocketContextType>(() => {
+    const listSockets = (): string[] =>
+      Object.entries(sockets).reduce((arr, s) => {
+        if (s[1]) {
+          arr.push(s[0]);
+        }
+        return arr;
+      }, [] as string[]);
+
+    return {
+      connected: isConnected,
+      socket: isConnected ? socket : null,
+      sockets: isConnected ? listSockets() : [],
+
+      stopSocket: () => {
+        console.log('Stopping Socket');
+        setEnabled(false);
+      },
+      startSocket: () => {
+        console.log('Starting Socket');
+        setEnabled(true);
+      },
+    };
+  }, [isConnected, sockets]);
 
   return (
-    <SocketContext.Provider
-      value={{
-        connected: isConnected,
-        socket: isConnected ? socket : null,
-        sockets: isConnected ? listSockets() : [],
-        messages,
-        latestTimestamp,
-        stopSocket: () => {
-          console.log('Stopping Socket');
-          setEnabled(false);
-        },
-        startSocket: () => {
-          console.log('Starting Socket');
-          setEnabled(true);
-        },
-      }}
-    >
-      {children}
-    </SocketContext.Provider>
+    <MessagesContext.Provider value={{ messages, latestTimestamp }}>
+      <SocketContext.Provider value={socketValue}>
+        {children}
+      </SocketContext.Provider>
+    </MessagesContext.Provider>
   );
 };
 

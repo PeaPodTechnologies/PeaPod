@@ -29,16 +29,36 @@ template <unsigned char M, class T, typename std::enable_if<std::is_base_of<PeaP
 }
 
 template <i2cip_fqa_t F, unsigned char P> void PeaPod::callback_mcp23017_digitalWrite(bool _, const bool& v) {
-  if(P > PIN_B7) return; // Invalid Pin
-  if(I2CIP::errlev[I2CIP_FQA_SEG_MODULE(F)] == I2CIP_ERR_NONE && I2CIP::modules[I2CIP_FQA_SEG_MODULE(F)] != nullptr) {
+  if (
+        (I2CIP::errlev[I2CIP_FQA_SEG_MODULE(F)] == I2CIP_ERR_NONE || !v)
+        && I2CIP::modules[I2CIP_FQA_SEG_MODULE(F)] != nullptr
+    ) {
+        i2cip_mcp23017_bitmask_t gpio_mask = 1 << P;
+        i2cip_mcp23017_t gpio_data = v ? (1 << P) : 0;
+        i2cip_args_io_t gpio_args = {
+            .g = false,
+            .a = nullptr,
+            .s = &gpio_data,
+            .b = &gpio_mask
+        };
 
-    i2cip_mcp23017_bitmask_t gpio_mask = 1 << P;
-    i2cip_mcp23017_t gpio_data = v ? (1 << P) : 0;
-    i2cip_args_io_t gpio_args = { .g = false, .a = nullptr, .s = &gpio_data, .b = &gpio_mask };
+        return modules[I2CIP_FQA_SEG_MODULE(F)]->operator()<MCP23017>(
+            F, true, gpio_args, DebugJsonOut
+        );
+    }
 
-    modules[I2CIP_FQA_SEG_MODULE(F)]->operator()<MCP23017>(F, true, gpio_args, DebugJsonOut);
-  }
+    return I2CIP_ERR_HARD;
 }
+
+template <i2cip_fqa_t F, unsigned char P>
+void PeaPod::callback_mcp23017_digitalWrite(bool _, const bool& v) {
+    i2cip_errorlevel_t result = mcp23017_digitalWrite<F, P>(v);
+
+    if (result != I2CIP_ERR_NONE) {
+        // TODO: Report failed GPIO write
+    }
+}
+
 
 template <i2cip_fqa_t F, unsigned char P> void PeaPod::callback_pca9685_analogWrite(bool _, const FSM::Number& v) {
     if(P > PCA9685_CH15) return; // Invalid Channel
