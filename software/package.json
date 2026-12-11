@@ -1,6 +1,6 @@
 {
   "name": "@peapodtech/peapodos",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Main software for PeaPod.",
   "main": "./index.mjs",
   "exports": {

@@ -106,6 +106,20 @@ const stableStringify = (value: unknown): string => {
   return JSON.stringify(value);
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> => (
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+);
+
+const normalizeDebugMessageForMerge = (message: unknown): unknown => {
+  const strippedMessage = stripDebugMessages(message);
+  if (!isRecord(strippedMessage) || !isRecord(strippedMessage.data)) return strippedMessage;
+
+  return {
+    ...strippedMessage,
+    data: Object.keys(strippedMessage.data).sort(),
+  };
+};
+
 const intervals: { [key: string]: NodeJS.Timeout } = {}; // { [key: instruction string]: NodeJS.Timeout} - Scheduled tasks
 // const scheduler : {entry: SchedulerEntry & ({entry: 'event', executed: boolean} | {entry: 'interval', last: number}), interval: NodeJS.Timeout, instruction: DebugJsonInstruction}[] = []; // Scheduler Entries
 const linker: {
@@ -309,7 +323,7 @@ async function main() {
       // ui.log(`CONTROLLER JSON: ${JSON.stringify(msg)}`);
       // }
 
-      const mergedMsg = stripDebugMessages(msg);
+      const mergedMsg = normalizeDebugMessageForMerge(msg);
       const mergedKey = stableStringify(mergedMsg);
       debugMessageCounts[mergedKey] = { count: (debugMessageCounts[mergedKey]?.count ?? 0) + 1, last: stableStringify(msg) };
       
