@@ -5,7 +5,7 @@ import React, {
   ReactNode,
   useEffect,
 } from 'react';
-import { useSocket } from './socket';
+import { useMessages } from './socket';
 
 type TelemetryType = {
   [key: string]: {
@@ -31,40 +31,59 @@ const TelemetryProvider = ({
 }) => {
   const [telemetry, setTelemetry] = useState<TelemetryType>({});
 
-  const { messages } = useSocket();
+  const { messages } = useMessages();
+
+  const feed = messages[sock];
 
   // TODO: This is insanely inefficient, fix this later - Maybe move to socket context?
   useEffect(() => {
-    if (messages && messages[sock]) {
-      setTelemetry(
-        messages[sock]
-          .filter(
-            (msg) =>
-              msg['type'] === 'telemetry' &&
-              msg['data'] &&
-              Object.values(msg['data']).every(
-                (datum) => typeof datum === 'number'
+    console.count('Telemetry effect');
+    if (feed) {
+      const nextTelemetry = feed
+        .filter(
+          (msg) =>
+            msg['type'] === 'telemetry' &&
+            msg['data'] &&
+            Object.values(msg['data']).every(
+              (datum) => typeof datum === 'number'
+            )
+        )
+        .reduce((acc, _msg) => {
+          const msg = _msg as {
+            timestamp: number;
+            data: { [key: string]: number };
+          };
+          Object.entries(msg['data']).forEach(([key, value]) => {
+            if (!acc[key]) {
+              acc[key] = [];
+            }
+            acc[key].push({
+              y: value,
+              x: msg['timestamp'] || Date.now(),
+            });
+          });
+          return acc;
+        }, {} as TelemetryType) as TelemetryType;
+      setTelemetry((previous) => {
+        if (
+          Object.keys(previous).length === Object.keys(nextTelemetry).length &&
+          Object.keys(previous).every(
+            (key) =>
+              Object.prototype.hasOwnProperty.call(nextTelemetry, key) &&
+              previous[key].length === nextTelemetry[key].length &&
+              previous[key].every(
+                (point, index) =>
+                  Object.is(point.x, nextTelemetry[key][index].x) &&
+                  Object.is(point.y, nextTelemetry[key][index].y)
               )
           )
-          .reduce((acc, _msg) => {
-            const msg = _msg as {
-              timestamp: number;
-              data: { [key: string]: number };
-            };
-            Object.entries(msg['data']).forEach(([key, value]) => {
-              if (!acc[key]) {
-                acc[key] = [];
-              }
-              acc[key].push({
-                y: value,
-                x: msg['timestamp'] || Date.now(),
-              });
-            });
-            return acc;
-          }, {} as TelemetryType) as TelemetryType
-      );
+        ) {
+          return previous;
+        }
+        return nextTelemetry;
+      });
     }
-  }, [messages, sock]);
+  }, [feed, sock]);
 
   return (
     <TelemetryContext.Provider value={{ telemetry }}>
