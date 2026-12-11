@@ -8,6 +8,9 @@ services:
     restart: always
     networks:
       - network
+    ports:
+      - '127.0.0.1:3100:3100'
+      - '127.0.0.1:3101:3101'
     stdin_open: true
     tty: true
 

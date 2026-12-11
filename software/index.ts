@@ -248,7 +248,9 @@ async function launch() {
   }
 }
 
-while (!done) {
+if (process.argv.includes('--virtual')) {
+  await launchServer();
+} else while (!done) {
   await launch().catch((err) => {
     console.error('Error during launch:', err);
     exitCleanly(1);

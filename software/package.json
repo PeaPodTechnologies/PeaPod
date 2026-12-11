@@ -44,7 +44,8 @@
   },
   "scripts": {
     "dev": "export NODE_ENV=development && yarn buildapi && yarn start",
-    "devsim": "export NODE_ENV=development && yarn buildapi && yarn startsim",
+    "devsim": "export NODE_ENV=development && yarn buildapi && node index.mjs --simulator --virtual",
+    "devsim:legacy": "export NODE_ENV=development && yarn buildapi && yarn startsim",
     "build": "yarn buildapi && next build",
     "buildapi": "rm -f api/*.mjs index.mjs server.mjs serialtest.mjs flash.mjs && node api.esbuild.mjs",
     "start": "node index.mjs",
