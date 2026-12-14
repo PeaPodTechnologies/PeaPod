@@ -111,6 +111,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> => (
 );
 
 const normalizeDebugMessageForMerge = (message: unknown): unknown => {
+  if(isRecord(message) && (message['type'] === 'error' || message['type'] === 'fatal')) {
+    // Leave intact
+    return message;
+  }
   const strippedMessage = stripDebugMessages(message);
   if (!isRecord(strippedMessage) || !isRecord(strippedMessage.data)) return strippedMessage;
 
