@@ -45,6 +45,8 @@
 
 namespace PeaPod {
 
+enum class ActuatorState { OFF, ON, UNKNOWN };
+
 extern I2CIP::i2cip_errorlevel_t errlev_pump;
 extern I2CIP::i2cip_errorlevel_t errlev_solenoid;
 class PeaPodDeviceGroupsInterface {
@@ -79,8 +81,8 @@ public:
 
   virtual i2cip_errorlevel_t initialize(void) { return I2CIP_ERR_NONE; };
 
-  virtual void reportGPIOError(i2cip_fqa_t F, unsigned char P,
-                               i2cip_errorlevel_t result);
+  virtual void reportGPIOState(i2cip_fqa_t F, unsigned char P,
+                               i2cip_errorlevel_t result, bool value);
 
   void handleCommand(JsonObject command, Print &out) override;
 
@@ -167,6 +169,8 @@ template <i2cip_fqa_t F, unsigned char P>
 void callback_pca9685_analogWrite(bool _, const FSM::Number &v);
 template <i2cip_fqa_t F, unsigned char P>
 void callback_pca9685_onOff(bool _, const bool &v);
+template <i2cip_fqa_t F, uint8_t P>
+i2cip_errorlevel_t mcp23017_digitalWriteRetry(const bool &v);
 
 // Onboard GPIO Helpers
 extern bool pinModeSet[255];

@@ -56,6 +56,10 @@ void PeaPod::callback_module(bool _, const FSM::fsm_timestamp_t &__) {
 
 template <i2cip_fqa_t F, unsigned char P>
 i2cip_errorlevel_t PeaPod::callback_mcp23017_digitalWrite(const bool &v) {
+  if (I2CIP_FQA_SEG_MODULE(F) >= I2CIP_MUX_COUNT) {
+    DebugJsonOut << F << " Invalid module index; Reporting Hard Error";
+    return I2CIP_ERR_HARD;
+  }
   PeaPodModule *module =
       dynamic_cast<PeaPodModule *>(I2CIP::modules[I2CIP_FQA_SEG_MODULE(F)]);
 
@@ -65,12 +69,12 @@ i2cip_errorlevel_t PeaPod::callback_mcp23017_digitalWrite(const bool &v) {
         module->isInitialized()) ||
        !v)) {
 
-    i2cip_mcp23017_bitmask_t gpio_mask = 1 << P;
-    i2cip_mcp23017_t gpio_data = v ? (1 << P) : 0;
+    i2cip_mcp23017_bitmask_t gpio_mask = 1u << P;
+    i2cip_mcp23017_t gpio_data = v ? (1u << P) : 0u;
     i2cip_args_io_t gpio_args = {
         .g = false, .a = nullptr, .s = &gpio_data, .b = &gpio_mask};
 
-    return modules[I2CIP_FQA_SEG_MODULE(F)]->operator()<MCP23017>(
+    return I2CIP::modules[I2CIP_FQA_SEG_MODULE(F)]->operator()<MCP23017>(
         F, true, gpio_args, DebugJsonOut);
   }
 
@@ -79,17 +83,28 @@ i2cip_errorlevel_t PeaPod::callback_mcp23017_digitalWrite(const bool &v) {
 
 template <i2cip_fqa_t F, unsigned char P>
 void PeaPod::callback_mcp23017_digitalWrite(bool _, const bool &v) {
+
+  i2cip_errorlevel_t result = PeaPod::mcp23017_digitalWriteRetry<F, P>(v);
+
+  if (result == I2CIP_ERR_HARD) {
+    DebugJsonOut << F << " Hard error encountered during GPIO write";
+    return;
+  }
+}
+
+template <i2cip_fqa_t F, uint8_t P>
+i2cip_errorlevel_t PeaPod::mcp23017_digitalWriteRetry(const bool &v) {
+  if (I2CIP_FQA_SEG_MODULE(F) >= I2CIP_MUX_COUNT) {
+    DebugJsonOut << F << " Invalid module index; Reporting Hard Error";
+    return I2CIP_ERR_HARD;
+  }
+
   i2cip_errorlevel_t result = callback_mcp23017_digitalWrite<F, P>(v);
 
   unsigned int retry_count = 0;
   while (retry_count < 10 && result == I2CIP_ERR_SOFT) {
     retry_count++;
     result = callback_mcp23017_digitalWrite<F, P>(v);
-  }
-
-  if (result == I2CIP_ERR_HARD) {
-    DebugJsonOut << F << " Hard error encountered during GPIO write";
-    return;
   }
 
   I2CIP::Module *raw_module = I2CIP::modules[I2CIP_FQA_SEG_MODULE(F)];
@@ -99,19 +114,20 @@ void PeaPod::callback_mcp23017_digitalWrite(bool _, const bool &v) {
         << (device && *device ? (*device)->getID() : I2CIP::fqaToString(F))
         << " raw_module is nullptr; Reporting Error: Module Unavailable";
 
-    return;
+    return I2CIP_ERR_HARD;
   }
 
-  if (PeaPodModule *module = dynamic_cast<PeaPodModule *>(raw_module)) {
-    DebugJsonOut << F << " PeaPodModule cast successful; Reporting GPIO Error";
-    module->reportGPIOError(F, P, result);
-    return;
-  } else {
+  PeaPodModule *module = dynamic_cast<PeaPodModule *>(raw_module);
+
+  if (!module) {
     DebugJsonOut << F
                  << " PeaPodModule cast failed; Reporting Software Error; "
                     "Incompatible Module Type";
-    return;
+    return I2CIP_ERR_HARD;
   }
+  DebugJsonOut << F << " PeaPodModule cast successful; Reporting GPIO Error";
+  module->reportGPIOState(F, P, result, v);
+  return result;
 }
 
 template <i2cip_fqa_t F, unsigned char P>

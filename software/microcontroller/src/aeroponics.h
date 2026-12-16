@@ -2,7 +2,7 @@
 #define PEAPOD_AEROPONICS_H_
 
 #include <peapod.h>
-
+// MARK: Defines
 #define PEAPOD_MODULE_AEROPONICS_EEPROM_CONTENTS                               \
   {"[{\"24LC32\":[80],\"MCP23017\":[" STR(I2CIP_MCP23XXX_ADDRESS) "," STR(     \
       I2CIP_MCP23XXX_ADDRESS +                                                 \
@@ -27,7 +27,7 @@
 #define PEAPOD_MODULE_AEROPONICS_WATERING_DELTA 600000 // 10 minutes
 #define PEAPOD_MODULE_AEROPONICS_WATERING_PHASE 10000  // 10 seconds
 #define PEAPOD_MODULE_AEROPONICS_PRESSURE_THRESHOLD 110
-
+// MARK: Namespace
 namespace PeaPod {
 
 extern FSM::Flag enable_pump;
@@ -39,8 +39,9 @@ extern FSM::Variable aeroponics_temperature;
 void callback_aeroponics_pressure(bool _, const FSM::Number &v);
 void callback_aeroponics_flow(bool _, const FSM::Number &v);
 void callback_aeroponics_temperature(bool _, const FSM::Number &v);
-
+// MARK: Class
 class PeaPodModuleAeroponics : public PeaPodModule {
+  // MARK: Mem Vars
   FSM::IntervalCallback *interval_watering_on = nullptr;
   FSM::IntervalCallback *interval_watering_off = nullptr;
   FSM::IntervalCallback *interval_read_pressure = nullptr;
@@ -53,7 +54,10 @@ class PeaPodModuleAeroponics : public PeaPodModule {
   FSM::ConditionalCallback<FSM::Number> *conditional_pressure_pump = nullptr;
   FSM::ConditionalCallback<FSM::Number> *conditional_flow = nullptr;
   FSM::ConditionalCallback<FSM::Number> *conditional_temperature = nullptr;
+  PeaPod::ActuatorState pump_state = PeaPod::ActuatorState::UNKNOWN;
+  PeaPod::ActuatorState solenoid_state = PeaPod::ActuatorState::UNKNOWN;
 
+  // MARK: Callbacks
   template <i2cip_fqa_t F, i2cip_ads1115_chsel_t C>
   static void callback_ads1115_pressure(bool _,
                                         const FSM::fsm_timestamp_t &__) {
@@ -88,20 +92,19 @@ class PeaPodModuleAeroponics : public PeaPodModule {
       aeroponics_flow.set(flow);
     }
   }
-
+  // MARK: Public
 public:
+  // MARK: Constructor & Destructor
   PeaPodModuleAeroponics(bool chronoCallbacks = true);
 
   ~PeaPodModuleAeroponics();
   // clang-format off
 
-  
-
   // MARK: Get Set
   i2cip_errorlevel_t 
     getPumpErr() const { return errlev_pump; }
   void 
-    setPumpErr(i2cip_errorlevel_t err) { errlev_pump = err; }
+    setPumpErr(i2cip_errorlevel_t err) { errlev_pump = err; }    
 
   i2cip_errorlevel_t 
     getSolenoidErr() const { return errlev_solenoid; }
@@ -119,13 +122,6 @@ public:
 
   void 
     setConditionalSolenoid(FSM::ConditionalCallback<bool> *callback) { conditional_solenoid = callback; }
-
-  // FSM::ConditionalCallback<FSM::Number> 
-  //   *getConditionalPressure() const { return conditional_pressure; }
-
-  // void
-  //   setConditionalPressure(FSM::ConditionalCallback<FSM::Number> *callback) { conditional_pressure = callback; }
-  // clang-format on
 
   // MARK: Init
   i2cip_errorlevel_t initialize() override {
@@ -156,18 +152,20 @@ public:
     return max(errlev_adc, errlev_mcp);
   };
 
-  void reportGPIOError(i2cip_fqa_t F, unsigned char P,
-                       i2cip_errorlevel_t result) override {
+  void reportGPIOState(i2cip_fqa_t F, unsigned char P,
+                       i2cip_errorlevel_t result, bool value) override {
 
     if (F == PEAPOD_MODULE_AEROPONICS_GPIO_FQA) {
       if (P == PEAPOD_MODULE_AEROPONICS_GPIO_PUMP) {
         errlev_pump = result;
+        pump_state = result == I2CIP_ERR_NONE ? (value ?ActuatorState::ON : ActuatorState::OFF) : ActuatorState::UNKNOWN;
       } else if (P == PEAPOD_MODULE_AEROPONICS_GPIO_SOLENOID) {
         errlev_solenoid = result;
+        solenoid_state = result == I2CIP_ERR_NONE ? (value ? ActuatorState::ON : ActuatorState::OFF) : ActuatorState::UNKNOWN;
       }
     }
   }
-
+  // MARK: Lifecycle
   void onInitialized() override {
     enable_pump.enable(false);
     enable_watering.enable(false);
@@ -175,4 +173,4 @@ public:
 };
 } // namespace PeaPod
 
-#endif
+#endif // PEAPOD_AEROPONICS_H_
