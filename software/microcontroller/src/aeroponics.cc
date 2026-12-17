@@ -80,6 +80,14 @@ PeaPod::PeaPodModuleAeroponics::PeaPodModuleAeroponics(bool chronoCallbacks)
 
 PeaPod::PeaPodModuleAeroponics::~PeaPodModuleAeroponics() {
 
+  setInitialized(false);
+
+  enable_pump.disable();
+  enable_watering.disable();
+
+  enable_pump.set(false);
+  enable_watering.set(false);
+
   unregisterInterval(interval_watering_on);
   unregisterInterval(interval_watering_off);
   unregisterInterval(interval_read_pressure);
@@ -96,15 +104,14 @@ PeaPod::PeaPodModuleAeroponics::~PeaPodModuleAeroponics() {
   aeroponics_flow.removeConditional(conditional_flow);
   aeroponics_temperature.removeConditional(conditional_temperature);
 
-  callback_mcp23017_digitalWrite<PEAPOD_MODULE_AEROPONICS_GPIO_FQA,
-                                 PEAPOD_MODULE_AEROPONICS_GPIO_PUMP>(true,
-                                                                     false);
+  errlev_pump =
+      mcp23017_digitalWriteRetry<PEAPOD_MODULE_AEROPONICS_GPIO_FQA,
+                                 PEAPOD_MODULE_AEROPONICS_GPIO_PUMP>(false);
 
-  callback_mcp23017_digitalWrite<PEAPOD_MODULE_AEROPONICS_GPIO_FQA,
-                                 PEAPOD_MODULE_AEROPONICS_GPIO_SOLENOID>(true,
-                                                                         false);
-  enable_watering.set(false);
-  enable_pump.set(false);
+  errlev_solenoid =
+      mcp23017_digitalWriteRetry<PEAPOD_MODULE_AEROPONICS_GPIO_FQA,
+                                 PEAPOD_MODULE_AEROPONICS_GPIO_SOLENOID>(false);
+
   interval_watering_on = nullptr;
   interval_watering_off = nullptr;
   interval_read_pressure = nullptr;
