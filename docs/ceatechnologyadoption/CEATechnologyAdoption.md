@@ -1,3 +1,32 @@
+:::: titlepage
+::: center
+**AAFC CEA Technology Adoption Stream**
+
+Modernizing Greenhouses for Small-Scale Canadian Farmers through Modular
+Open Source PeaPod Farm Server
+
+**Jayden Lefebvre (Founder & CEO)**\
+BSc Honours Sustainable Agriculture and Food Systems & Environmental
+Science, Trent University, Peterborough, ON, Canada\
+**Nathan Chareunsouk (Co-Founder, Designer)**\
+Greater Toronto Area, ON, Canada\
+**Navin Vanderwert (Industrial Engineer)**\
+BASc Engineering Science, University of Toronto, Toronto, ON, Canada\
+**Jonas Marshall (Electronics Engineer)**\
+BASc Computer Engineering, Queen's University, Kingston, ON, Canada\
+**Alex Day (Mechanical Engineer)**\
+BASc Mechanical Engineering, Queen's University, Kingston, ON, Canada\
+**Grayson Closs (Software Developer)**\
+Greater Toronto Area, ON, Canada\
+
+Primary Contact Email: [contact@peapodtech.com]{.underline}
+
+Revision 0.1\
+PeaPod Technologies Inc.\
+December 6th, 2026
+:::
+::::
+
 # Pre-Screening Details
 
 ## Project Information
