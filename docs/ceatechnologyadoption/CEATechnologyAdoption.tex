@@ -1,0 +1,301 @@
+\documentclass{../tex/report}
+\usepackage{setspace} % Setting line spacing
+\usepackage{ulem} % Underline
+\usepackage{caption} % Captioning figures
+\usepackage{subcaption} % Subfigures
+\usepackage{geometry} % Page layout
+\usepackage{multicol} % Columned pages
+\usepackage{array,etoolbox}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[toc,page]{appendix}
+\setlist{noitemsep}
+
+%READ THIS:
+%mark comments with OpenComment or ClosedComment as you write, so we can ctrl+f as needed.
+
+% Page layout (margins, size, line spacing)
+\geometry{letterpaper, left=1in, right=1in, bottom=1in, top=1in}
+\setstretch{1}
+
+% Headers
+\pagestyle{fancy}
+\lhead{PeaPod - CEA Technology Adoption}
+\rhead{PeaPod Technologies Inc.}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1.2cm}
+
+        \textbf{\large{AAFC CEA Technology Adoption Stream}}
+
+        \vspace{1cm}
+
+        Modernizing Greenhouses for Small-Scale Canadian Farmers through Modular Open Source PeaPod Farm Server
+
+        \vfill
+        \input{../tex/documentation/Namecard.tex}
+        \vspace{1.25cm}
+
+        Revision 0.1\\
+        PeaPod Technologies Inc.\\
+        December 6th, 2026
+
+    \end{center}
+\end{titlepage}
+
+\thispagestyle{plain}
+
+\tableofcontents
+\clearpage
+
+\section{Pre-Screening Details}
+
+\subsection{Project Information}
+
+\subsubsection{Project Title}
+
+Modernizing Greenhouses for Small-Scale Canadian Farmers through Modular Open Source PeaPod Farm Server
+
+% max. 125 characters (22 remaining)
+
+\subsubsection{Project Description}
+
+\textit{Provide a brief summary of what the project aims to achieve.}
+
+\hspace{24pt} PeaPod Technologies Inc. aims to partner with at most 5 independent small-scale growers to modernize food-producing greenhouses that currently rely on manual control. The primary objective is to implement the open-source, modular PeaPod Farm Server framework, equipping greenhouses with automated controls, environmental and operational sensors, and computer vision systems. Data collection and automation will establish a foundation for digital twin optimization, supporting predictive modelling and data-driven greenhouse management. Improvements in productivity, resource efficiency, and crop quality will be evaluated against existing management practices. The modular architecture enables growers to incrementally modernize existing greenhouse infrastructure according to their operational needs and financial capacity. The project will openly publish all designs, installation and operation procedures, and data/performance results to reduce barriers to adoption for other Canadian growers.
+
+% max. 1,000 characters (1 remaining)
+
+\subsubsection{Project Start Date}
+
+April 1st, 2027
+
+\subsubsection{Project End Date}
+
+March 31st, 2029
+
+\subsubsection{Project Objectives}
+
+\textit{Which program objectives will the project directly address?}
+
+\begin{itemize}
+    \item Increase Canada's year-round production and availability of fruits and vegetables
+    \item Adoption of technologies that improve productivity, efficiency, sustainability and competitiveness
+    \item Strengthen food security, food system resilience, and local and regional food production
+\end{itemize}
+
+\clearpage
+
+\subsubsection{Benefits to the Agricultural and Agri-Food Sector}
+
+\textit{Describe how your project will benefit the controlled environment agriculture sector or the community it serves, including any benefits beyond your organization.}
+
+% \hspace{24pt} The project will give Canadian greenhouse growers who rely on manual or limited automated controls a practical way to assess whether automation is worthwhile for their operations. Participating growers will be able to monitor growing conditions remotely, review crop images and adjust lighting, irrigation, temperature and humidity. By comparing marketable yield, water use, energy use and labour under existing practices and after the retrofit, growers can see where automation offers the greatest benefit and what trade-offs it entails. The benefits will extend beyond the participating greenhouses. PeaPod Technologies Inc. will publish its open-source Farm Server framework, installation and operating procedures, and performance data. Other growers will be able to use the results to decide which controls to adopt, install modules in stages and adapt the system to their own facilities. Growers, educators and agricultural service providers will also be able to use the same data and procedures for training and to compare results across sites. Where the retrofit improves marketable yield or reduces the resources needed per kilogram of produce, broader adoption could help growers supply their communities with locally grown vegetables more efficiently.
+
+\hspace{24pt} The project will improve access to greenhouse automation and data-driven decision-making for small-scale Canadian growers by providing a modular, open-source alternative to proprietary greenhouse management systems. Participating growers will gain the ability to remotely monitor and control growing conditions, automate labour-intensive tasks, and make data-driven production decisions. These capabilities have the potential to increase marketable yields, improve crop quality, reduce water and energy consumption, and extend domestic growing seasons. Beyond participating farms, PeaPod Technologies Inc. will publicly release hardware designs, software, installation and operating procedures, production datasets, and performance results. These resources will enable other Canadian growers to independently evaluate, replicate, maintain, and adapt the technology while reducing dependence on proprietary vendors and recurring licensing costs. The modular architecture will allow growers to modernize incrementally, reducing upfront capital requirements. Standardized production datasets collected across multiple greenhouse sites will also provide a shared foundation for predictive modelling, digital twin optimization, and the development of beneficial management practices. Growers, researchers, educators, and agricultural technology providers will be able to build upon these resources and contribute improvements back to the sector. By lowering financial and technical barriers to controlled environment agriculture, the project aims to strengthen the competitiveness of small-scale Canadian farms, increase the resilience of domestic fruit and vegetable production, and improve the availability of locally grown produce.
+
+% max. 2,000 characters (280 remaining)
+
+\textit{Who are the primary beneficiaries or customers of the project in Canada?}
+
+\begin{itemize}
+    \item Institutions
+    \item Local community
+    \item Other: Small-scale Canadian greenhouse growers
+\end{itemize}
+
+\textit{Will any of the project’s production be intended for export markets?}
+
+No.
+
+\textit{Are any of the agricultural products you intend to produce considered novel crops not currently widely produced in Canadian Controlled Environment Agriculture (CEA) systems? If yes, please identify the crop(s). Novel crops are crop species or varieties not widely produced in Canadian controlled environment agriculture systems with potential for market growth, increased domestic production, or import displacement.}
+
+No.
+
+\clearpage
+
+\subsubsection{Financial Information}
+
+\textit{What is the estimated total cost of your project?}
+
+% • Unit Heaters
+% • Exhaust Fans
+% • HAF fans
+% • Ridge and Side Vents
+% • Irrigation control
+% • Lights
+% • Shading
+% • CO2 injection
+
+Parts expenditure breakdown per greenhouse:
+\begin{itemize}
+    \item LED Lighting: \$5,000 for 1000W
+    \item Irrigation: \$8,000 for 4 zones (\$2,000 per zone); per zone:
+    \begin{itemize}
+        \item Primary Tank: \$100
+        \item Pumps: \$500
+        \item Expansion Tank: \$200
+        \item Fittings and Tubing: \$1,000
+    \end{itemize}
+    % \item Climate Controls: \$5,000 per zone
+    \item Automation: \$24,000 for 4 zones (\$6,000 per zone); per zone:
+    \begin{itemize}
+        \item Computer and Peripherals: \$1,000
+        \item Microcontrollers: \$1,000
+        \item Communications Infrastructure (e.g. networking, multiplexers, level shifters, cables, adapters): \$1,000
+        \item Sensors: \$3,000
+        \begin{itemize}
+            \item Temperature and Humidity: \$20 per sensor (x16) = \$320
+            \item Soil Moisture and Temperature: \$20 per sensor (x32) = \$640
+            \item CO2: \$200 per sensor (x5) = \$1,000
+        \end{itemize}
+    \end{itemize}
+    \item Computer Vision Cameras and Infrastructure: \$1,000
+    \item ePAR, DLI, Photoperiod Meter: \$1,000
+\end{itemize}
+
+Labour expenditure breakdown per greenhouse:
+\begin{itemize}
+    \item Fabrication: \$1,000
+    \item Assembly: \$1,000
+    \item Testing and Calibration: \$1,000
+    \item Maintenance: \$1,000
+\end{itemize}
+
+Operating expenditure breakdown per greenhouse:
+\begin{itemize}
+    \item Electricity: \$3,000
+    \item Water: \$1,000
+    \item Consumables (e.g. seeds, nutrients): \$3,000
+\end{itemize}
+
+Total per greenhouse: \$50,000
+
+Total across 5 greenhouses: \$250,000
+
+% max. 2,000 characters
+
+\clearpage
+
+\textit{Have you received funding via other AAFC or Government programs in the past?}
+
+Canadian Space Agency Deep Space Food Challenge Phase 1, \$30,000, November 2021
+
+\textit{Have you secured your share of the project financing? Refer to web content for eligible cost share ratios.}
+
+Partially.
+
+\textit{Please describe your sources of funding (e.g. applicant contribution, other government funding, private financing for loan/equity, etc.).}
+
+Applicant contribution.
+
+% max. 2,000 characters
+
+\textit{Have you secured permits for your project?}
+
+No: No permits are needed.
+
+\textit{Does your organization have financial statements for the last two years? If yes, specify the highest level available (Audited Statement, Review Engagement, Notice to Reader, or Internally prepared/Unaudited)}
+
+Yes: Unaudited.
+
+\subsection{Project Costs}
+
+\textit{Requested AAFC funding}
+
+
+
+\subsection{Primary Contact}
+
+Jayden Lefebvre (jayden.lefebvre@peapodtech.com)
+
+\textit{Language of Correspondence}
+
+English.
+
+\textit{Position Title}
+
+CEO
+
+\clearpage
+
+\section{Organization or Business}
+
+\textit{Legal Name}
+
+PeaPod Technologies Inc.
+
+\textit{Operating as}
+
+PeaPod Technologies Inc.
+
+\textit{CRA Business Number}
+
+Redacted.
+
+\textit{Indicate your organization type}
+
+For-Profit Corporation
+
+\subsection{Headquarters Address}
+
+Redacted.
+
+\subsection{Mailing Address}
+
+Redacted.
+
+\subsection{Organizational Capacity}
+
+\textit{How many employees work for your organization?}
+
+1
+
+\clearpage
+
+\textit{Organizational Capacity}
+
+\hspace{24pt} PeaPod Technologies Inc. is a Canadian agricultural technology company established in 2021 to develop, manage, and commercialize the intellectual property associated with PeaPod and related technologies. The company is youth-majority-owned and currently operates with one employee, its founder, supported by a multidisciplinary team of engineering subcontractors.
+
+\hspace{24pt} The company's mission is to design, develop, validate, and deploy an open-source, modular technological framework and formal precision control specification for automated controlled-environment agriculture (CEA) systems, enabling the simultaneous production of food and generation of reproducible plant phenotype datasets. By establishing standardized methods for controlling, monitoring, and documenting growing environments, PeaPod seeks to bridge the gap between experimental agricultural research and practical food production.
+
+\hspace{24pt} Open-source development is fundamental to the company's mandate. PeaPod recognizes that the accessibility, interoperability, transparency, and reproducibility of agricultural technologies are essential to accelerating innovation across the sector. By openly publishing hardware designs, software, technical specifications, and operating methodologies, the company aims to reduce technological and financial barriers to CEA adoption, mitigate dependence on proprietary technology providers, and enable independent researchers, growers, and technology developers to collectively advance the framework.
+
+The company's principal objectives are to:
+\begin{itemize}
+    \item Develop and disseminate open-source agricultural technologies.
+    \item Democratize access to controlled-environment agriculture technologies.
+    \item Enable reproducible and collaborative agricultural research.
+    \item Strengthen food security and food sovereignty through distributed production capabilities.
+    \item Improve the economic viability of local food production.
+    \item Enable food production in space and other extreme environments.
+    \item Advance sustainable and resource-efficient agricultural practices.
+\end{itemize}
+
+PeaPod primarily serves three complementary groups:
+\begin{itemize}
+    \item Academic institutions and researchers, by providing standardized, configurable experimental infrastructure for studying relationships between environmental conditions and plant phenotypes, facilitating reproducibility and collaboration across research institutions.
+    \item Small-scale farmers, by providing accessible, modular automation technologies that can be incrementally implemented in accordance with growers' operational requirements and financial capacities.
+    \item Agricultural technology developers, by providing an open technological foundation upon which compatible hardware, software, and specialized agricultural systems can be developed.
+\end{itemize}
+
+\hspace{24pt} A significant milestone in the company's development was securing seed funding through Phase 1 of the Deep Space Food Challenge. PeaPod's food production system design was selected as one of 10 successful designs out of 61 Canadian submissions to progress toward prototyping. This achievement supported the development of PeaPod's underlying technological framework, which has applications extending beyond space exploration to terrestrial agricultural research and commercial food production.
+
+\clearpage
+
+\hspace{24pt} PeaPod Technologies Inc. is currently pre-commercial. Its planned revenue model comprises the sale of prefabricated modular agricultural systems and assembly kits, alongside contracted installation, maintenance, and operational services. This business model is intended to reconcile commercial viability with the company's commitment to maintaining an open-source technological foundation.
+
+\hspace{24pt} While the company's long-term vision encompasses international and extraterrestrial applications, its current commercialization focus is the Canadian agricultural sector. PeaPod aspires to establish its open-source framework and precision control specification as the de facto standard for reproducible phenotype dataset generation, controlled-environment agricultural research and development, and automated food production systems across terrestrial and space applications.
+
+% max 5000 characters
+
+% \clearpage
+
+% % References
+% \bibliographystyle{IEEEtran}
+% \bibliography{references}
+
+\end{document}
